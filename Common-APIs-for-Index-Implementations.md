@@ -48,7 +48,7 @@ main(  //
   auto &&val = index.Read(0UL);
   if (!val) {
     std::cout << "Reading the value of key '0' was failed." << std::endl
-              << "NOTE: the read API returns 'std::nullopt' when a given key is not found." << std::endl;
+              << "NOTE: 'std::nullopt' is returned if keys are not found." << std::endl;
   }
 
   /*####################################################################################
@@ -60,7 +60,7 @@ main(  //
   auto rc = index.Write(0UL, 0UL);
   if (rc == ReturnCode::kSuccess) {
     std::cout << "(0, 0) was stored by the write API." << std::endl
-              << "NOTE: the return code of the write API is always 'kSuccess' (i.e., '0')." << std::endl;
+              << "NOTE: the return code of the write API is always 'kSuccess'." << std::endl;
   }
 
   // read the written value
@@ -199,6 +199,8 @@ main(  //
 {
   // create an instance of a target index
   Index index{};
+  std::optional<std::pair<Key, bool>> begin_key = std::nullopt;
+  std::optional<std::pair<Key, bool>> end_key = std::nullopt;
 
   // write key/value pairs
   for (size_t i = 0; i < 10UL; ++i) {
@@ -222,7 +224,9 @@ main(  //
    * Scan with closed-interval
    *##################################################################################*/
   std::cout << std::endl << "Scan with closed-interval (-infinity, 5]:" << std::endl;
-  for (auto &&iter = index.Scan(std::nullopt, std::make_pair(5UL, kClosed)); iter.HasNext(); ++iter) {
+  begin_key = std::nullopt;
+  end_key = std::make_pair(5UL, kClosed);
+  for (auto &&iter = index.Scan(begin_key, end_key); iter.HasNext(); ++iter) {
     const auto &[key, value] = *iter;
     std::cout << "(" << key << ", " << value << ")" << std::endl;
   }
@@ -232,7 +236,9 @@ main(  //
    * Scan with open-interval
    *##################################################################################*/
   std::cout << std::endl << "Scan with open-interval (5, infinity):" << std::endl;
-  for (auto &&iter = index.Scan(std::make_pair(5UL, kOpen), std::nullopt); iter.HasNext(); ++iter) {
+  begin_key = std::make_pair(5UL, kOpen);
+  end_key = std::nullopt;
+  for (auto &&iter = index.Scan(begin_key, end_key); iter.HasNext(); ++iter) {
     const auto &[key, value] = *iter;
     std::cout << "(" << key << ", " << value << ")" << std::endl;
   }
@@ -241,7 +247,9 @@ main(  //
    * Scan with open/closed-interval
    *##################################################################################*/
   std::cout << std::endl << "Scan with open/closed-interval (2, 7]:" << std::endl;
-  for (auto &&iter = index.Scan(std::make_pair(2UL, kOpen), std::make_pair(7UL, kClosed)); iter.HasNext(); ++iter) {
+  begin_key = std::make_pair(2UL, kOpen);
+  end_key = std::make_pair(7UL, kClosed);
+  for (auto &&iter = index.Scan(begin_key, end_key); iter.HasNext(); ++iter) {
     const auto &[key, value] = *iter;
     std::cout << "(" << key << ", " << value << ")" << std::endl;
   }
