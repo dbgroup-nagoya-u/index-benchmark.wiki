@@ -150,11 +150,11 @@ This code will output the following results.
 ```txt
 Read API:
 Reading the value of key '0' was failed.
-NOTE: the read API returns 'std::nullopt' when a given key is not found.
+NOTE: 'std::nullopt' is returned if keys are not found.
 
 Write API:
 (0, 0) was stored by the write API.
-NOTE: the return code of the write API is always 'kSuccess' (i.e., '0').
+NOTE: the return code of the write API is always 'kSuccess'.
 The value of key '0' was successfully read: 0.
 
 Insert API:
