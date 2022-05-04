@@ -3,6 +3,7 @@
     - [Example for scanning records](#example-for-scanning-records)
     - [Example for multi-threading](#example-for-multi-threading)
     - [Example for variable-length keys](#example-for-variable-length-keys)
+    - [Example for bulk-loading (WIP)](#example-for-bulk-loading)
 
 ## Read/Write APIs
 
@@ -435,4 +436,58 @@ dave: 6
 ellen: 5
 frank: 0
 george: 4
+```
+
+### Example for bulk-loading
+
+If you use bulk-load api, please prepare an EntryArray, which is a vector of tuples of key, payload, key length, and payload length.
+
+```cpp
+#include <iostream>
+
+#include "bztree/bztree.hpp"
+
+using Key = uint64_t;
+using Value = uint64_t;
+
+using BzTree_t = ::dbgroup::index::bztree::BzTree<Key, Value>;
+using ::dbgroup::index::bztree::ReturnCode;
+
+using Entry = ::dbgroup::index::bztree::BulkloadEntry<Key, Value>;
+using EntryArray = std::vector<Entry>;
+
+int
+main([[maybe_unused]] int argc, [[maybe_unused]] char** argv)
+{
+  // create a BzTree instance
+  BzTree_t bztree{};
+
+  // create entries
+  EntryArray entries;
+  for (Key i = 0; i <= 4096; ++i) {
+    entries.emplace_back(Entry{i, i});
+  }
+
+  // bulk-load entries
+  bztree.BulkLoadForSingleThread(entries);
+
+  // read bulk-loaded key and one key that has not been inserted
+  for (Key i = 0; i <= 4096 + 1; ++i) {
+    auto [rc, value] = bztree.Read(i);
+
+    if (rc != ReturnCode::kSuccess) {
+      std::cout << "Search key: " << i << std::endl;
+      std::cout << "Return code: " << rc << std::endl;
+    }
+  }
+
+  return 0;
+}
+```
+
+This code will output the following results.
+
+```txt
+Search key: 4097
+Return code: 1
 ```
